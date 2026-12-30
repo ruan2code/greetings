@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const raw = new URLSearchParams(location.search).get('von') || '';
 const name = Array.from(raw.replace(/\s+/g, ' ').trim()).slice(0, 40).join('');
 if (name) {
-  $('from').textContent = `Ein Neujahrsgruß für Dich von ${name}`;
+  $('from').textContent = `Eine Neujahrsüberraschung für Dich von ${name}`;
   $('sender').textContent = `Alles Liebe, ${name}`;
   $('from').hidden = $('sender').hidden = false;
 }
