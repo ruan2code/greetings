@@ -66,33 +66,33 @@ export function createSound() {
       }
     },
 
-    whistle(duration) {
+    whistle(duration, volume = 1) {
       if (!ctx) return;
       const t = ctx.currentTime;
       const source = noiseSource();
       const band = filter('bandpass', 700);
       band.Q.value = 5;
       band.frequency.exponentialRampToValueAtTime(2400, t + duration);
-      source.connect(band).connect(envelope(0.09, t, duration)).connect(master);
+      source.connect(band).connect(envelope(0.09 * volume, t, duration)).connect(master);
       source.start(t, Math.random() * 2);
       source.stop(t + duration);
     },
 
-    bang(crackle) {
+    bang(crackle, volume = 1) {
       if (!ctx) return;
       const t = ctx.currentTime + 0.12; // sound arrives a little after the light
       const boom = noiseSource();
       const low = filter('lowpass', 1100);
       low.frequency.setValueAtTime(1100, t);
       low.frequency.exponentialRampToValueAtTime(90, t + 0.9);
-      boom.connect(low).connect(envelope(0.75, t, 1.2)).connect(master);
+      boom.connect(low).connect(envelope(0.75 * volume, t, 1.2)).connect(master);
       boom.start(t, Math.random() * 2);
       boom.stop(t + 1.25);
 
       const thump = ctx.createOscillator();
       thump.frequency.setValueAtTime(95, t);
       thump.frequency.exponentialRampToValueAtTime(38, t + 0.4);
-      thump.connect(envelope(0.5, t, 0.5)).connect(master);
+      thump.connect(envelope(0.5 * volume, t, 0.5)).connect(master);
       thump.start(t);
       thump.stop(t + 0.55);
 
@@ -100,7 +100,7 @@ export function createSound() {
       for (let i = 0; i < 16; i++) {
         const at = t + 0.5 + Math.random() * 1.2;
         const pop = noiseSource();
-        pop.connect(filter('highpass', 2500)).connect(envelope(0.1, at, 0.05)).connect(master);
+        pop.connect(filter('highpass', 2500)).connect(envelope(0.1 * volume, at, 0.05)).connect(master);
         pop.start(at, Math.random() * 3);
         pop.stop(at + 0.06);
       }

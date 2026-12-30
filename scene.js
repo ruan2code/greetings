@@ -345,10 +345,132 @@ const PALETTES = [
 ].map((pair) => pair.map(rgb));
 const GOLD = [0xffc15a, 0xffe7b0].map(rgb);
 
+// Animals made of coloured lines, about 2 units tall. Each line is [colour, t (0..1) => { x, y }]
+const [BLUE, WHITE, ORANGE, PINK, LILAC, BROWN, CREAM, GREEN, LIME] = [
+  0x5fb4ff, 0xffffff, 0xff9a2e, 0xff86b0, 0xbdb4ff, 0xd98a4a, 0xffe2b8, 0x4fe08a, 0xc8ff6a,
+].map(rgb);
+const oval = (cx, cy, rx, ry = rx, from = 0, to = 1) => (t) => {
+  const a = lerp(from, to, t) * Math.PI * 2; // 0 is the top, clockwise
+  return { x: cx + rx * Math.sin(a), y: cy + ry * Math.cos(a) };
+};
+const path = (...points) => (t) => {
+  const i = Math.min(Math.floor(t * (points.length - 1)), points.length - 2);
+  const f = t * (points.length - 1) - i;
+  return { x: lerp(points[i][0], points[i + 1][0], f), y: lerp(points[i][1], points[i + 1][1], f) };
+};
+const curve = (closed, ...points) => {
+  const spline = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)), closed);
+  return (t) => spline.getPoint(t);
+};
+const mirror = (shape) => (t) => {
+  const { x, y } = shape(t);
+  return { x: -x, y };
+};
+const both = (color, shape) => [[color, shape], [color, mirror(shape)]];
+
+const ANIMALS = [
+  [ // penguin
+    [BLUE, (t) => {
+      const a = t * Math.PI * 2;
+      return { x: 0.62 * Math.sin(a) * (1 - 0.25 * Math.cos(a)), y: Math.cos(a) };
+    }],
+    [WHITE, oval(0, -0.3, 0.36, 0.48)],
+    ...both(BLUE, path([0.6, 0.2], [0.98, -0.35], [0.68, -0.2])),
+    ...both(WHITE, oval(0.18, 0.56, 0.05, 0.06)),
+    [ORANGE, path([-0.12, 0.4], [0.12, 0.4], [0, 0.24], [-0.12, 0.4])],
+    ...both(ORANGE, oval(0.28, -1.06, 0.2, 0.07)),
+  ],
+  [ // sheep
+    [WHITE, (t) => {
+      const a = t * Math.PI * 2;
+      const wool = 1 + 0.22 * Math.abs(Math.sin(a * 5));
+      return { x: 0.25 + 0.75 * wool * Math.sin(a), y: 0.12 + 0.52 * wool * Math.cos(a) };
+    }],
+    [ORANGE, oval(-0.88, 0.2, 0.25, 0.36)],
+    [WHITE, oval(-0.88, 0.62, 0.2, 0.1)],
+    [ORANGE, path([-1.1, 0.4], [-1.4, 0.28], [-1.13, 0.22])],
+    [ORANGE, path([-0.66, 0.4], [-0.36, 0.28], [-0.63, 0.22])],
+    [BLUE, oval(-0.98, 0.28, 0.04)],
+    [BLUE, oval(-0.78, 0.28, 0.04)],
+    [PINK, path([-0.95, 0], [-0.88, -0.06], [-0.81, 0])],
+    [ORANGE, path([-0.25, -0.45], [-0.25, -0.95], [-0.07, -0.95], [-0.07, -0.5])],
+    [ORANGE, path([0.57, -0.5], [0.57, -0.95], [0.75, -0.95], [0.75, -0.45])],
+  ],
+  [ // mouse
+    [LILAC, curve(true, [-1.15, -0.38], [-0.75, 0.05], [-0.2, 0.25], [0.35, 0.32], [0.75, 0], [0.75, -0.5], [0.3, -0.65], [-0.5, -0.62])],
+    [LILAC, oval(-0.4, 0.42, 0.32)],
+    [PINK, oval(-0.4, 0.42, 0.18)],
+    [WHITE, oval(-0.75, -0.16, 0.05)],
+    [PINK, oval(-1.18, -0.38, 0.06)],
+    [WHITE, path([-0.92, -0.38], [-0.65, -0.28])],
+    [WHITE, path([-0.92, -0.42], [-0.62, -0.42])],
+    [WHITE, path([-0.92, -0.46], [-0.65, -0.55])],
+    [PINK, curve(false, [0.8, -0.45], [1.15, -0.5], [1.3, -0.15], [1.08, 0.15], [1.2, 0.5], [1.45, 0.55])],
+    [PINK, oval(-0.35, -0.7, 0.16, 0.06)],
+    [PINK, oval(0.4, -0.72, 0.16, 0.06)],
+  ],
+  [ // dog
+    [BROWN, curve(true, [0, 0.8], [0.45, 0.68], [0.6, 0.15], [0.45, -0.45], [0, -0.72], [-0.45, -0.45], [-0.6, 0.15], [-0.45, 0.68])],
+    ...both(BROWN, curve(false, [0.42, 0.7], [0.8, 0.68], [1.02, 0.2], [0.98, -0.35], [0.75, -0.35], [0.6, 0.1])),
+    ...both(WHITE, oval(0.24, 0.24, 0.07, 0.09)),
+    [CREAM, oval(0, -0.28, 0.36, 0.28)],
+    [BLUE, oval(0, -0.12, 0.13, 0.08)],
+    [CREAM, path([0, -0.2], [0, -0.36])],
+    [CREAM, curve(false, [-0.2, -0.34], [-0.1, -0.42], [0, -0.36], [0.1, -0.42], [0.2, -0.34])],
+    [PINK, curve(false, [-0.12, -0.44], [-0.13, -0.8], [0, -0.95], [0.13, -0.8], [0.12, -0.44])],
+  ],
+  [ // tiger
+    [ORANGE, oval(0, 0, 0.88, 0.8)],
+    ...both(ORANGE, oval(0.64, 0.7, 0.26, 0.26, -0.2, 0.42)),
+    [WHITE, path([0, 0.74], [0, 0.36])],
+    ...both(WHITE, path([0.24, 0.7], [0.15, 0.42])),
+    ...both(WHITE, path([0.84, 0.16], [0.54, 0.08])),
+    ...both(WHITE, path([0.84, -0.1], [0.54, -0.1])),
+    ...both(WHITE, path([0.74, -0.38], [0.5, -0.26])),
+    ...both(LIME, oval(0.3, 0.2, 0.1, 0.08)),
+    [PINK, path([-0.12, -0.12], [0.12, -0.12], [0, -0.26], [-0.12, -0.12])],
+    ...both(CREAM, oval(0.17, -0.4, 0.17, 0.14)),
+    [PINK, oval(0, -0.54, 0.1, 0.09, 0.25, 0.75)],
+  ],
+  [ // turtle
+    [GREEN, oval(0, -0.3, 0.9, 0.95, -0.25, 0.25)],
+    [GREEN, path([-0.9, -0.3], [0.9, -0.3])],
+    [LIME, path([-0.55, -0.3], [-0.32, 0.18], [0.32, 0.18], [0.55, -0.3])],
+    ...both(LIME, path([0.32, 0.18], [0.45, 0.5])),
+    [CREAM, curve(false, [0.88, -0.1], [1.02, 0.2], [1.3, 0.28], [1.45, 0.05], [1.28, -0.16], [0.9, -0.28])],
+    [WHITE, oval(1.24, 0.1, 0.045)],
+    ...both(CREAM, path([0.68, -0.32], [0.74, -0.72], [0.42, -0.72], [0.36, -0.32])),
+    [CREAM, path([-0.9, -0.28], [-1.15, -0.42], [-0.86, -0.36])],
+  ],
+];
+
+// Spreads the sparks evenly along all lines of an animal
+function traceAnimal(lines, count) {
+  const STEPS = 60;
+  const lengths = lines.map(([, shape]) => {
+    let length = 0;
+    for (let i = 0; i < STEPS; i++) {
+      const a = shape(i / STEPS), b = shape((i + 1) / STEPS);
+      length += Math.hypot(b.x - a.x, b.y - a.y);
+    }
+    return length;
+  });
+  const total = lengths.reduce((a, b) => a + b);
+  let line = 0;
+  let start = 0;
+  return Array.from({ length: count }, (_, i) => {
+    const at = (i + 0.5) / count * total;
+    while (line < lines.length - 1 && at > start + lengths[line]) start += lengths[line++];
+    const [color, shape] = lines[line];
+    const { x, y } = shape((at - start) / lengths[line]);
+    return { color, x, y };
+  });
+}
+
 function makeFireworks(world, sound, light) {
   const SPARKS = reduced ? 90 : 230;
   const GHOSTS = reduced ? 1 : 9; // each spark is drawn several times, slightly delayed, as a glowing tail
-  const POINTS = SPARKS * GHOSTS;
+  const ANIMAL_SPARKS = reduced ? 260 : 420;
   const TRAIL = 36;
   const uRatio = { value: 1 };
   const flash = { power: 0, color: new THREE.Vector3(1, 1, 1) };
@@ -361,7 +483,10 @@ function makeFireworks(world, sound, light) {
   const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fragmentShader };
 
   // A fixed set of rockets is reused, so memory use stays constant
-  const slots = Array.from({ length: 14 }, () => {
+  // The first one is only for animals, so there is never more than one in the sky
+  const allSlots = Array.from({ length: reduced ? 15 : 37 }, (_, index) => {
+    const sparkCount = index === 0 ? ANIMAL_SPARKS : SPARKS;
+    const POINTS = sparkCount * GHOSTS;
     const seeds = new Float32Array(POINTS);
     for (let i = 0; i < POINTS; i++) seeds[i] = i % GHOSTS ? seeds[i - 1] : Math.random();
     const sparks = new THREE.BufferGeometry();
@@ -410,19 +535,24 @@ function makeFireworks(world, sound, light) {
       points.visible = false;
       world.add(points);
     }
-    return { burst, trail, state: 'idle', age: 0, delay: 0, rise: 1, kind: 'sphere', born: 0 };
+    return { burst, trail, sparkCount, animal: null, state: 'idle', age: 0, delay: 0, rise: 1, volume: 1, kind: 'sphere', born: 0 };
   });
+
+  const [animalSlot, ...slots] = allSlots;
 
   let counter = 0;
 
-  function launch(x, y, delay = 0) {
-    const slot = slots.find((s) => s.state === 'idle') || slots.reduce((a, b) => (a.born < b.born ? a : b));
+  // Rockets launched together with the same delay and rise explode in the same frame
+  function launch(x, y, { delay = 0, rise = rand(0.95, 1.25), volume = 1, animal = null } = {}) {
+    const slot = animal ? animalSlot : slots.find((s) => s.state === 'idle') || slots.reduce((a, b) => (a.born < b.born ? a : b));
     slot.burst.visible = slot.trail.visible = false;
     slot.state = 'waiting';
     slot.delay = delay;
     slot.born = counter++;
-    slot.rise = rand(0.95, 1.25);
-    slot.kind = ['sphere', 'sphere', 'willow', 'ring'][Math.floor(Math.random() * 4)];
+    slot.rise = rise;
+    slot.volume = volume;
+    slot.animal = animal;
+    slot.kind = animal ? 'animal' : ['sphere', 'sphere', 'willow', 'ring'][Math.floor(Math.random() * 4)];
     slot.trail.material.uniforms.uStart.value.set(x * 0.85 + rand(-2, 2), 0, FIREWORK_Z);
     slot.trail.material.uniforms.uEnd.value.set(x, y, FIREWORK_Z);
   }
@@ -430,21 +560,26 @@ function makeFireworks(world, sound, light) {
   function explode(slot) {
     const { burst, kind } = slot;
     const u = burst.material.uniforms;
-    const palette = kind === 'willow' ? GOLD : PALETTES[Math.floor(Math.random() * PALETTES.length)];
+    const palette = kind === 'willow' ? GOLD : kind === 'animal' ? [slot.animal[0][0], WHITE] : PALETTES[Math.floor(Math.random() * PALETTES.length)];
     const velocity = burst.geometry.attributes.position;
     const tint = burst.geometry.attributes.tint;
     const speed = rand(14, 20);
     const v = new THREE.Vector3();
     const tilt = new THREE.Euler(rand(-0.9, 0.9), rand(-0.6, 0.6), 0);
-    for (let i = 0; i < SPARKS; i++) {
-      const outer = i < SPARKS * 0.7;
-      if (kind === 'ring' && outer) {
+    const outline = slot.animal && traceAnimal(slot.animal, slot.sparkCount);
+    for (let i = 0; i < slot.sparkCount; i++) {
+      const outer = i < slot.sparkCount * 0.7;
+      let c = palette[outer ? 0 : 1];
+      if (outline) {
+        // Flat and facing the viewer, so the shape stays recognisable while it grows
+        v.set(outline[i].x, outline[i].y, 0).multiplyScalar(13);
+        c = outline[i].color;
+      } else if (kind === 'ring' && outer) {
         const a = Math.random() * Math.PI * 2;
         v.set(Math.cos(a), 0.15 * rand(-1, 1), Math.sin(a)).applyEuler(tilt).multiplyScalar(speed * 1.15);
       } else {
         v.randomDirection().multiplyScalar(speed * (outer ? rand(0.88, 1) : rand(0.3, 0.55)));
       }
-      const c = palette[outer ? 0 : 1];
       for (let j = i * GHOSTS; j < (i + 1) * GHOSTS; j++) {
         velocity.setXYZ(j, v.x, v.y, v.z);
         tint.setXYZ(j, c.x, c.y, c.z);
@@ -452,8 +587,8 @@ function makeFireworks(world, sound, light) {
     }
     velocity.needsUpdate = tint.needsUpdate = true;
     u.uOrigin.value.copy(slot.trail.material.uniforms.uEnd.value);
-    u.uLife.value = kind === 'willow' ? 4 : 2.9;
-    u.uFall.value = kind === 'willow' ? 0.85 : 0.6;
+    u.uLife.value = kind === 'willow' ? 4 : kind === 'animal' ? 3.8 : 2.9;
+    u.uFall.value = kind === 'willow' ? 0.85 : kind === 'animal' ? 0.2 : 0.6;
     u.uAge.value = 0;
     slot.state = 'burst';
     slot.age = 0;
@@ -465,11 +600,11 @@ function makeFireworks(world, sound, light) {
     shared.uFlashPos.value.copy(u.uOrigin.value);
     light.position.copy(u.uOrigin.value);
     light.color.setRGB(palette[0].x, palette[0].y, palette[0].z, THREE.SRGBColorSpace);
-    sound.bang(kind === 'willow');
+    sound.bang(kind === 'willow', slot.volume);
   }
 
   function update(dt) {
-    for (const slot of slots) {
+    for (const slot of allSlots) {
       if (slot.state === 'idle') continue;
       slot.age += dt;
       if (slot.state === 'waiting') {
@@ -479,7 +614,7 @@ function makeFireworks(world, sound, light) {
         slot.age = 0;
         slot.trail.material.uniforms.uProgress.value = 0;
         slot.trail.visible = true;
-        sound.whistle(slot.rise);
+        sound.whistle(slot.rise, slot.volume);
       } else if (slot.state === 'rising') {
         slot.trail.material.uniforms.uProgress.value = slot.age / slot.rise;
         if (slot.age >= slot.rise) explode(slot);
@@ -569,9 +704,36 @@ export function createScene(canvas, sound) {
   const halfWidth = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * (14 - FIREWORK_Z);
 
   // Automatic rockets: beside the greeting on wide screens, below it on narrow ones
-  function launchAuto(side, delay) {
-    if (camera.aspect > 1.2) fireworks.launch(side * rand(0.5, 0.82) * halfWidth(), rand(12, 24), delay);
-    else fireworks.launch(side * rand(0.1, 0.6) * halfWidth(), rand(8.5, 13), delay);
+  function launchAuto(side, options) {
+    if (camera.aspect > 1.2) fireworks.launch(side * rand(0.5, 0.82) * halfWidth(), rand(12, 24), options);
+    else fireworks.launch(side * rand(0.3, 0.7) * halfWidth(), rand(8.5, 17), options);
+  }
+
+  // In the middle, low enough to leave the greeting readable
+  function launchMiddle(options) {
+    fireworks.launch(rand(-0.12, 0.12) * halfWidth(), camera.aspect > 1.2 ? rand(8.5, 10) : rand(9, 17), options);
+  }
+
+  // The animals take turns in the middle; each one has faded before the next one opens
+  const ANIMAL_PAUSE = 7.5;
+  let animalCount = 0;
+  let animalAt = 0;
+  function launchAnimal(options = {}) {
+    animalAt = time + (options.delay || 0);
+    const animal = ANIMALS[animalCount++ % ANIMALS.length];
+    fireworks.launch(0, camera.aspect > 1.2 ? 9 : 13, { rise: 1.1, ...options, animal });
+  }
+  // Other rockets use the middle only while no animal is to be seen there
+  const middleFree = () => time > animalAt + 3.5 && time < animalAt + ANIMAL_PAUSE - 2.5;
+
+  // Narrow screens have no room beside the animal, so the side rockets wait until it fades
+  const sidesFree = () => camera.aspect > 1.2 || (time > animalAt + 2.4 && time < animalAt + ANIMAL_PAUSE - 2);
+
+  // Several rockets that explode at the same moment
+  function launchVolley(count, options) {
+    const together = { rise: rand(0.95, 1.25), volume: 1 / Math.sqrt(count), ...options };
+    for (let i = 0; i < count; i++) launchAuto(i % 2 ? 1 : -1, together);
+    if (middleFree()) launchMiddle(together);
   }
 
   const raycaster = new THREE.Raycaster();
@@ -608,9 +770,13 @@ export function createScene(canvas, sound) {
     camera.position.set(reduced ? 0 : Math.sin(time * 0.13) * 0.4, 3.1, 14);
     camera.lookAt(0, 7, -20);
 
-    if (party && !reduced && time > nextAuto) {
-      launchAuto(Math.random() < 0.5 ? -1 : 1);
-      nextAuto = time + rand(1.6, 3.6);
+    // With reduced motion the animals come only once
+    if (party && time > animalAt + ANIMAL_PAUSE && (!reduced || animalCount < ANIMALS.length)) launchAnimal();
+    if (party && !reduced && time > nextAuto && sidesFree()) {
+      if (Math.random() < 0.4) launchVolley(3 + Math.floor(Math.random() * 3));
+      else if (middleFree()) launchMiddle();
+      else launchAuto(Math.random() < 0.5 ? -1 : 1);
+      nextAuto = time + rand(0.8, 1.8);
     }
     fireworks.update(dt);
     renderer.render(world, camera);
@@ -637,10 +803,14 @@ export function createScene(canvas, sound) {
     salvo() {
       party = true;
       nextAuto = time + 5;
-      const count = reduced ? 3 : 6;
+      const count = reduced ? 3 : 10;
       for (let i = 0; i < count; i++) {
-        launchAuto(i % 2 ? 1 : -1, i * 0.38);
+        if (i === 2 || i === 5) launchMiddle({ delay: i * 0.3 });
+        else launchAuto(i % 2 ? 1 : -1, { delay: i * 0.3 });
       }
+      const finale = { delay: count * 0.3 + 0.9, rise: 1.1 };
+      launchAnimal(finale);
+      if (!reduced) launchVolley(6, finale);
     },
     launchAt(clientX, clientY) {
       raycaster.setFromCamera(new THREE.Vector2(clientX / width * 2 - 1, 1 - clientY / height * 2), camera);
