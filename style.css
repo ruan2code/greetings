@@ -1,0 +1,105 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(#050b1f, #12284a 58%, #2b4560 62%, #0b1c30 63%, #57503f 85%);
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { user-select: none; -webkit-user-select: none; }
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+#intro, #greeting {
+  position: fixed;
+  left: 0;
+  right: 0;
+  padding: 0 max(24px, env(safe-area-inset-left));
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  text-shadow: 0 0 4px rgb(3 8 22 / .9), 0 2px 18px rgb(3 8 22 / .9);
+}
+
+#intro { top: 20%; transition: opacity .6s; }
+#intro p { margin: 0 0 .7em; }
+#from { font-size: clamp(20px, 3.2vw, 30px); font-weight: 600; }
+#hint { font-size: clamp(18px, 2.4vw, 23px); color: #ffe3a3; animation: breathe 2.4s ease-in-out infinite; }
+
+#greeting {
+  top: max(7%, env(safe-area-inset-top));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity 1.6s .9s, transform 1.6s .9s, visibility 0s .9s;
+}
+#greeting::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20% 0;
+  margin: auto;
+  max-width: 860px;
+  background: radial-gradient(closest-side, rgb(4 10 28 / .6), transparent);
+}
+#greeting h1 {
+  margin: 0 0 .15em;
+  font: italic 700 clamp(46px, 9vw, 92px)/1.1 Georgia, "Times New Roman", serif;
+  color: #ffdf94;
+}
+#greeting p { max-width: 26em; margin: 0 auto .6em; font-size: clamp(19px, 2.6vw, 27px); line-height: 1.35; font-weight: 600; }
+#greeting #sender { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; }
+
+/* Pulsing ring around the lamp of the lighthouse; main.js moves it into place */
+#ring { position: fixed; left: 0; top: 0; pointer-events: none; visibility: hidden; }
+#ring::before {
+  content: "";
+  position: absolute;
+  inset: -32px;
+  border: 2px solid #ffe3a3;
+  border-radius: 50%;
+  animation: ring 1.8s ease-out infinite;
+}
+@keyframes ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+
+.party { cursor: pointer; }
+.party #ring { display: none; }
+.party #intro { opacity: 0; }
+.party #greeting { opacity: 1; visibility: visible; transform: none; }
+
+#mute {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgb(255 255 255 / .3);
+  border-radius: 50%;
+  background: rgb(6 14 34 / .65);
+  color: #fff;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+#mute:focus-visible { outline: 3px solid #ffdf94; outline-offset: 2px; }
+
+@keyframes breathe { 50% { opacity: .5; } }
+
+@media (max-height: 480px) {
+  #greeting { top: 4%; }
+  #greeting h1 { font-size: 40px; }
+  #greeting p { font-size: 17px; margin-bottom: .3em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hint, #ring::before { animation: none; }
+  #greeting { transform: none; transition: opacity .3s; }
+}
