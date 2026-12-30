@@ -346,8 +346,8 @@ const PALETTES = [
 const GOLD = [0xffc15a, 0xffe7b0].map(rgb);
 
 // Animals made of coloured lines, about 2 units tall. Each line is [colour, t (0..1) => { x, y }]
-const [BLUE, WHITE, ORANGE, PINK, LILAC, BROWN, CREAM, GREEN, LIME] = [
-  0x5fb4ff, 0xffffff, 0xff9a2e, 0xff86b0, 0xbdb4ff, 0xd98a4a, 0xffe2b8, 0x4fe08a, 0xc8ff6a,
+const [BLUE, WHITE, ORANGE, PINK, LILAC, BROWN, CREAM, GREEN, LIME, RED] = [
+  0x5fb4ff, 0xffffff, 0xff9a2e, 0xff86b0, 0xbdb4ff, 0xd98a4a, 0xffe2b8, 0x4fe08a, 0xc8ff6a, 0xff4a2e,
 ].map(rgb);
 const oval = (cx, cy, rx, ry = rx, from = 0, to = 1) => (t) => {
   const a = lerp(from, to, t) * Math.PI * 2; // 0 is the top, clockwise
@@ -368,6 +368,28 @@ const mirror = (shape) => (t) => {
 };
 const both = (color, shape) => [[color, shape], [color, mirror(shape)]];
 
+// Puts small bumps on the left side of a line, like the edge of a fleece
+const woolly = (shape, bumps, size) => (t) => {
+  const { x, y } = shape(t);
+  const a = shape(Math.max(t - 0.005, 0)), b = shape(Math.min(t + 0.005, 1));
+  const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const bump = size * Math.abs(Math.sin(t * bumps * Math.PI));
+  return { x: x - (b.y - a.y) / length * bump, y: y + (b.x - a.x) / length * bump };
+};
+// For animals traced from the pictures in references/: points are given in pixels of the picture
+const tracing = (cx, cy, size) => {
+  const place = ([x, y]) => [(x - cx) / size, (cy - y) / size];
+  return {
+    line: (...points) => curve(false, ...points.map(place)),
+    loop: (...points) => curve(true, ...points.map(place)),
+    dot: (x, y, rx, ry = rx) => oval(...place([x, y]), rx / size, ry / size),
+  };
+};
+const sheep = tracing(370, 370, 290);
+const dog = tracing(325, 250, 215);
+const dogHead = tracing(354.8, 237, 159); // a little larger than in the picture, so the face stays readable
+const tiger = tracing(290, 277, 225);
+
 const ANIMALS = [
   [ // penguin
     [BLUE, (t) => {
@@ -381,20 +403,27 @@ const ANIMALS = [
     ...both(ORANGE, oval(0.28, -1.06, 0.2, 0.07)),
   ],
   [ // sheep
-    [WHITE, (t) => {
-      const a = t * Math.PI * 2;
-      const wool = 1 + 0.22 * Math.abs(Math.sin(a * 5));
-      return { x: 0.25 + 0.75 * wool * Math.sin(a), y: 0.12 + 0.52 * wool * Math.cos(a) };
-    }],
-    [ORANGE, oval(-0.88, 0.2, 0.25, 0.36)],
-    [WHITE, oval(-0.88, 0.62, 0.2, 0.1)],
-    [ORANGE, path([-1.1, 0.4], [-1.4, 0.28], [-1.13, 0.22])],
-    [ORANGE, path([-0.66, 0.4], [-0.36, 0.28], [-0.63, 0.22])],
-    [BLUE, oval(-0.98, 0.28, 0.04)],
-    [BLUE, oval(-0.78, 0.28, 0.04)],
-    [PINK, path([-0.95, 0], [-0.88, -0.06], [-0.81, 0])],
-    [ORANGE, path([-0.25, -0.45], [-0.25, -0.95], [-0.07, -0.95], [-0.07, -0.5])],
-    [ORANGE, path([0.57, -0.5], [0.57, -0.95], [0.75, -0.95], [0.75, -0.45])],
+    [WHITE, woolly(sheep.line([312, 215], [340, 275], [400, 278], [470, 265], [530, 260], [600, 280], [642, 330], [652, 400], [642, 480],
+      [605, 528], [540, 533], [495, 515], [450, 528], [405, 528], [370, 545], [300, 543], [230, 532], [185, 490], [163, 420], [153, 350], [158, 285]), 36, 0.05)],
+    [WHITE, woolly(sheep.loop([152, 130], [168, 97], [215, 82], [280, 94], [313, 130], [316, 160], [270, 160], [215, 150], [165, 148]), 14, 0.045)],
+    [CREAM, sheep.line([152, 150], [145, 200], [150, 245], [175, 280], [220, 292], [265, 278], [290, 240], [300, 205])],
+    [CREAM, sheep.line([150, 140], [110, 145], [78, 170], [85, 192], [120, 198], [147, 187])],
+    [PINK, sheep.loop([143, 163], [110, 172], [97, 183], [125, 186], [143, 178])],
+    [CREAM, sheep.line([322, 155], [360, 165], [388, 190], [375, 212], [340, 217], [302, 205])],
+    [PINK, sheep.loop([306, 178], [335, 184], [362, 200], [345, 206], [310, 198])],
+    [BLUE, sheep.dot(170, 186, 11, 17)],
+    [BLUE, sheep.dot(268, 198, 13, 18)],
+    [PINK, sheep.dot(205, 238, 17, 9)],
+    [PINK, sheep.line([175, 258], [188, 270], [203, 272], [218, 271], [235, 262])],
+    ...[ // legs and hooves: left edge, right edge, hoof
+      [[[240, 552], [238, 590], [217, 622]], [[280, 555], [275, 625]], [[217, 622], [208, 650], [255, 655], [277, 628]]],
+      [[[335, 555], [332, 600], [318, 628]], [[370, 555], [374, 630]], [[318, 628], [305, 655], [345, 663], [374, 638]]],
+      [[[515, 542], [512, 590], [492, 612]], [[550, 545], [545, 620]], [[492, 612], [478, 638], [525, 643], [546, 622]]],
+      [[[580, 545], [582, 590], [570, 625]], [[612, 540], [626, 625]], [[570, 625], [558, 655], [600, 657], [626, 630]]],
+    ].flatMap(([left, right, hoof]) => [[CREAM, sheep.line(...left)], [CREAM, sheep.line(...right)], [BROWN, sheep.loop(...hoof)]]),
+    [CREAM, sheep.line([400, 408], [420, 394], [426, 365])],
+    [CREAM, sheep.line([215, 430], [235, 434], [258, 424])],
+    [CREAM, sheep.line([562, 345], [580, 336], [588, 320])],
   ],
   [ // mouse
     [LILAC, curve(true, [-1.15, -0.38], [-0.75, 0.05], [-0.2, 0.25], [0.35, 0.32], [0.75, 0], [0.75, -0.5], [0.3, -0.65], [-0.5, -0.62])],
@@ -410,27 +439,57 @@ const ANIMALS = [
     [PINK, oval(0.4, -0.72, 0.16, 0.06)],
   ],
   [ // dog
-    [BROWN, curve(true, [0, 0.8], [0.45, 0.68], [0.6, 0.15], [0.45, -0.45], [0, -0.72], [-0.45, -0.45], [-0.6, 0.15], [-0.45, 0.68])],
-    ...both(BROWN, curve(false, [0.42, 0.7], [0.8, 0.68], [1.02, 0.2], [0.98, -0.35], [0.75, -0.35], [0.6, 0.1])),
-    ...both(WHITE, oval(0.24, 0.24, 0.07, 0.09)),
-    [CREAM, oval(0, -0.28, 0.36, 0.28)],
-    [BLUE, oval(0, -0.12, 0.13, 0.08)],
-    [CREAM, path([0, -0.2], [0, -0.36])],
-    [CREAM, curve(false, [-0.2, -0.34], [-0.1, -0.42], [0, -0.36], [0.1, -0.42], [0.2, -0.34])],
-    [PINK, curve(false, [-0.12, -0.44], [-0.13, -0.8], [0, -0.95], [0.13, -0.8], [0.12, -0.44])],
+    [CREAM, dog.line([205, 195], [210, 165], [185, 138], [150, 131], [112, 148], [97, 185], [110, 220], [145, 236], [180, 225], [190, 195], [170, 172], [145, 182])],
+    [ORANGE, dog.line([208, 176], [270, 178], [340, 180], [385, 158], [408, 125], [416, 90])],
+    [ORANGE, dog.line([126, 235], [130, 290], [138, 345], [116, 395])],
+    [WHITE, dog.line([116, 395], [108, 440], [110, 465], [138, 474], [135, 430], [145, 400])],
+    [ORANGE, dog.line([145, 400], [175, 375], [205, 335], [240, 300])],
+    [WHITE, dog.line([180, 375], [163, 415], [160, 462], [140, 466])],
+    [WHITE, dog.line([240, 300], [280, 315], [330, 330], [382, 332])],
+    [WHITE, dog.line([382, 332], [392, 375], [402, 425], [412, 466], [442, 464], [426, 430], [428, 380], [431, 335])],
+    [WHITE, dog.line([365, 338], [358, 375], [350, 425], [350, 467], [384, 472], [376, 440], [386, 390])],
+    [WHITE, dog.line([431, 335], [442, 310], [470, 280], [487, 250], [497, 224])],
+    [ORANGE, dog.line([400, 190], [405, 235], [425, 275], [431, 335])],
+    [ORANGE, dogHead.line([420, 122], [421, 90], [436, 72], [448, 84], [456, 99], [470, 95], [485, 97], [498, 80], [512, 70], [518, 90], [515, 122])],
+    [WHITE, dogHead.line([515, 122], [522, 142], [520, 160], [510, 172])],
+    [WHITE, dogHead.line([505, 200], [488, 212], [462, 206], [435, 188], [421, 160], [427, 136], [450, 145])],
+    [WHITE, dogHead.dot(469, 131, 5)],
+    [WHITE, dogHead.dot(502, 130, 5)],
+    [BLUE, dogHead.dot(502, 149, 9, 7)],
+    [CREAM, dogHead.line([460, 165], [474, 170], [490, 167], [502, 159], [512, 164])],
+    [PINK, dogHead.line([480, 171], [485, 190], [498, 197], [508, 187], [505, 168])],
+    [BLUE, dog.line([436, 212], [462, 230], [495, 232])],
   ],
   [ // tiger
-    [ORANGE, oval(0, 0, 0.88, 0.8)],
-    ...both(ORANGE, oval(0.64, 0.7, 0.26, 0.26, -0.2, 0.42)),
-    [WHITE, path([0, 0.74], [0, 0.36])],
-    ...both(WHITE, path([0.24, 0.7], [0.15, 0.42])),
-    ...both(WHITE, path([0.84, 0.16], [0.54, 0.08])),
-    ...both(WHITE, path([0.84, -0.1], [0.54, -0.1])),
-    ...both(WHITE, path([0.74, -0.38], [0.5, -0.26])),
-    ...both(LIME, oval(0.3, 0.2, 0.1, 0.08)),
-    [PINK, path([-0.12, -0.12], [0.12, -0.12], [0, -0.26], [-0.12, -0.12])],
-    ...both(CREAM, oval(0.17, -0.4, 0.17, 0.14)),
-    [PINK, oval(0, -0.54, 0.1, 0.09, 0.25, 0.75)],
+    [ORANGE, tiger.line([303, 188], [250, 196], [190, 188], [130, 205], [90, 245], [75, 300], [85, 350], [120, 385], [180, 400], [268, 401])],
+    [CREAM, tiger.line([268, 401], [292, 396], [293, 372], [268, 362])],
+    [ORANGE, tiger.line([198, 256], [213, 295], [214, 345], [245, 350], [268, 362])],
+    [CREAM, tiger.line([225, 345], [270, 346], [322, 340])],
+    [ORANGE, tiger.line([305, 285], [318, 340], [345, 378], [400, 382], [450, 370], [488, 361])],
+    [CREAM, tiger.line([488, 361], [506, 350], [500, 332], [476, 331])],
+    [ORANGE, tiger.line([476, 331], [440, 316], [400, 316], [365, 325])],
+    [CREAM, tiger.line([372, 222], [382, 262], [400, 290], [436, 312], [452, 260], [445, 222])],
+    [ORANGE, tiger.loop([312, 110], [340, 70], [390, 53], [440, 62], [472, 100], [480, 140], [498, 172], [485, 197], [455, 214], [410, 222], [350, 212], [303, 185], [311, 145])],
+    [BROWN, tiger.line([311, 110], [289, 95], [292, 65], [318, 51], [343, 66])],
+    [BROWN, tiger.line([442, 62], [463, 50], [487, 65], [486, 90], [473, 102])],
+    [CREAM, tiger.line([325, 192], [370, 172], [400, 166])],
+    [CREAM, tiger.line([440, 164], [462, 168], [488, 182])],
+    [BROWN, tiger.dot(377, 110, 19, 8)],
+    [BROWN, tiger.dot(448, 106, 19, 8)],
+    [WHITE, tiger.line([370, 136], [375, 150], [387, 150], [392, 136])],
+    [WHITE, tiger.line([448, 133], [453, 147], [464, 147], [469, 133])],
+    [PINK, tiger.loop([402, 157], [421, 153], [440, 156], [422, 171])],
+    [PINK, tiger.line([423, 173], [423, 197], [408, 201], [390, 190])],
+    [ORANGE, tiger.line([85, 345], [50, 380], [42, 420], [65, 460], [110, 475], [170, 465], [220, 462], [270, 485], [318, 500])],
+    [ORANGE, tiger.line([92, 362], [68, 390], [65, 420], [85, 445], [120, 450], [170, 435], [225, 432], [280, 455], [323, 468])],
+    [CREAM, tiger.loop([318, 500], [350, 500], [373, 475], [365, 445], [345, 445], [323, 468])],
+    ...[ // stripes: head, back, haunch, front leg, tail
+      [[365, 84], [405, 76], [450, 84]], [[320, 135], [352, 143]], [[316, 157], [350, 158]],
+      [[86, 250], [108, 287]], [[112, 217], [138, 278]], [[147, 200], [167, 250]], [[187, 192], [190, 248]], [[222, 197], [230, 250]], [[257, 197], [260, 262]],
+      [[165, 293], [205, 300]], [[168, 345], [208, 322]], [[195, 372], [232, 355]], [[225, 390], [240, 362]],
+      [[318, 297], [360, 285]], [[326, 318], [360, 308]], [[390, 325], [396, 358]], [[418, 322], [424, 355]], [[446, 324], [454, 350]],
+      [[46, 400], [66, 403]], [[62, 455], [80, 438]], [[108, 472], [112, 452]], [[165, 463], [165, 439]], [[210, 460], [215, 436]], [[256, 478], [268, 453]],
+    ].map((points) => [RED, tiger.line(...points)]),
   ],
   [ // turtle
     [GREEN, oval(0, -0.3, 0.9, 0.95, -0.25, 0.25)],
@@ -444,8 +503,9 @@ const ANIMALS = [
   ],
 ];
 
-// Spreads the sparks evenly along all lines of an animal
-function traceAnimal(lines, count) {
+// Spreads the sparks evenly along all lines of an animal. Simple animals need fewer than `max`:
+// too many on top of each other would add up to white
+function traceAnimal(lines, max) {
   const STEPS = 60;
   const lengths = lines.map(([, shape]) => {
     let length = 0;
@@ -456,6 +516,7 @@ function traceAnimal(lines, count) {
     return length;
   });
   const total = lengths.reduce((a, b) => a + b);
+  const count = Math.min(max, Math.round(total * 30));
   let line = 0;
   let start = 0;
   return Array.from({ length: count }, (_, i) => {
@@ -463,14 +524,14 @@ function traceAnimal(lines, count) {
     while (line < lines.length - 1 && at > start + lengths[line]) start += lengths[line++];
     const [color, shape] = lines[line];
     const { x, y } = shape((at - start) / lengths[line]);
-    return { color, x, y };
+    return { color: color.clone().multiplyScalar(0.7), x, y };
   });
 }
 
 function makeFireworks(world, sound, light) {
   const SPARKS = reduced ? 90 : 230;
   const GHOSTS = reduced ? 1 : 9; // each spark is drawn several times, slightly delayed, as a glowing tail
-  const ANIMAL_SPARKS = reduced ? 260 : 420;
+  const ANIMAL_SPARKS = reduced ? 500 : 800;
   const TRAIL = 36;
   const uRatio = { value: 1 };
   const flash = { power: 0, color: new THREE.Vector3(1, 1, 1) };
@@ -567,8 +628,10 @@ function makeFireworks(world, sound, light) {
     const v = new THREE.Vector3();
     const tilt = new THREE.Euler(rand(-0.9, 0.9), rand(-0.6, 0.6), 0);
     const outline = slot.animal && traceAnimal(slot.animal, slot.sparkCount);
-    for (let i = 0; i < slot.sparkCount; i++) {
-      const outer = i < slot.sparkCount * 0.7;
+    const count = outline ? outline.length : slot.sparkCount;
+    burst.geometry.setDrawRange(0, count * GHOSTS);
+    for (let i = 0; i < count; i++) {
+      const outer = i < count * 0.7;
       let c = palette[outer ? 0 : 1];
       if (outline) {
         // Flat and facing the viewer, so the shape stays recognisable while it grows
