@@ -346,8 +346,9 @@ const PALETTES = [
 const GOLD = [0xffc15a, 0xffe7b0].map(rgb);
 
 // Animals made of coloured lines, about 2 units tall. Each line is [colour, t (0..1) => { x, y }]
-const [BLUE, WHITE, ORANGE, PINK, LILAC, BROWN, CREAM, GREEN, LIME, RED, YELLOW, AMBER] = [
+const [BLUE, WHITE, ORANGE, PINK, LILAC, BROWN, CREAM, GREEN, LIME, RED, YELLOW, AMBER, AZURE, SCARLET] = [
   0x5fb4ff, 0xffffff, 0xff9a2e, 0xff86b0, 0xbdb4ff, 0xd98a4a, 0xffe2b8, 0x4fe08a, 0xc8ff6a, 0xff4a2e, 0xffb81f, 0xff7208,
+  0x2f8cff, 0xff1a1a,
 ].map(rgb);
 const oval = (cx, cy, rx, ry = rx, from = 0, to = 1) => (t) => {
   const a = lerp(from, to, t) * Math.PI * 2; // 0 is the top, clockwise
@@ -385,6 +386,7 @@ const tracing = (cx, cy, size) => {
     dot: (x, y, rx, ry = rx) => oval(...place([x, y]), rx / size, ry / size),
   };
 };
+const penguin = tracing(400, 385, 345);
 const sheep = tracing(370, 370, 290);
 const dog = tracing(325, 250, 215);
 const dogHead = tracing(354.8, 237, 159); // a little larger than in the picture, so the face stays readable
@@ -473,16 +475,31 @@ const TIGERS = { group: [tigerAt(), tigerAt(-1)] };
 
 // Each entry is a list of lines, or a group of animals that appear one after the other
 const ANIMALS = [
-  [ // penguin
-    [BLUE, (t) => {
-      const a = t * Math.PI * 2;
-      return { x: 0.62 * Math.sin(a) * (1 - 0.25 * Math.cos(a)), y: Math.cos(a) };
-    }],
-    [WHITE, oval(0, -0.3, 0.36, 0.48)],
-    ...both(BLUE, path([0.6, 0.2], [0.98, -0.35], [0.68, -0.2])),
-    ...both(WHITE, oval(0.18, 0.56, 0.05, 0.06)),
-    [ORANGE, path([-0.12, 0.4], [0.12, 0.4], [0, 0.24], [-0.12, 0.4])],
-    ...both(ORANGE, oval(0.28, -1.06, 0.2, 0.07)),
+  [ // penguin, waving
+    // head, wings and body
+    [AZURE, penguin.line([238, 321], [221, 270], [222, 205], [248, 138], [300, 88], [365, 62], [435, 62], [500, 88], [552, 138], [578, 205], [580, 260], [570, 303])],
+    [AZURE, penguin.line([222, 390], [180, 432], [146, 485], [128, 540], [132, 568], [148, 572], [175, 550], [207, 527])],
+    [AZURE, penguin.line([582, 331], [615, 305], [645, 272], [660, 268], [672, 285], [671, 330], [650, 390], [597, 451])],
+    [AZURE, penguin.line([207, 527], [213, 580], [235, 632], [275, 673], [335, 695], [400, 701], [470, 694], [535, 669], [580, 625], [604, 570], [608, 510], [597, 451])],
+    // face and belly
+    [WHITE, penguin.line([276, 336], [255, 295], [249, 250], [260, 200], [285, 170], [318, 161], [352, 173], [376, 205], [387, 248])],
+    [WHITE, penguin.line([415, 243], [418, 200], [435, 165], [465, 147], [500, 148], [532, 175], [550, 220], [550, 275], [533, 324])],
+    [WHITE, penguin.line([264, 410], [249, 465], [245, 530], [257, 585], [290, 630], [335, 655], [400, 664], [470, 657], [525, 630], [560, 585], [571, 525], [565, 460], [547, 400])],
+    [AZURE, penguin.line([296, 260], [303, 241], [316, 235], [329, 241], [336, 256])],
+    [AZURE, penguin.line([468, 242], [474, 224], [487, 216], [501, 222], [507, 238])],
+    [AMBER, penguin.loop([366, 270], [385, 251], [406, 244], [430, 251], [445, 263], [432, 286], [408, 301], [385, 292])],
+    [AMBER, penguin.line([374, 273], [405, 280], [438, 266])],
+    // scarf: band, knot and the two ends
+    [SCARLET, penguin.line([432, 350], [370, 353], [305, 345], [262, 331], [236, 321], [222, 335], [224, 357], [217, 375], [223, 391], [270, 412], [340, 425], [400, 428], [437, 425])],
+    [SCARLET, penguin.line([224, 366], [280, 380], [350, 391], [440, 390])],
+    [SCARLET, penguin.line([508, 335], [545, 319], [570, 304], [580, 320], [580, 340], [585, 360], [570, 383], [534, 402])],
+    [SCARLET, penguin.line([522, 368], [552, 356], [580, 340])],
+    [SCARLET, penguin.line([432, 350], [446, 336], [468, 333], [485, 329], [505, 336], [525, 370], [540, 425], [545, 480], [538, 526], [500, 535], [465, 537], [465, 460], [456, 395], [432, 350])],
+    [SCARLET, penguin.line([485, 335], [500, 390], [506, 460], [502, 530])],
+    [SCARLET, penguin.line([436, 427], [432, 470], [423, 497], [432, 505], [464, 507])],
+    // feet
+    [AMBER, penguin.line([275, 672], [240, 692], [238, 706], [264, 709], [270, 729], [303, 721], [322, 739], [340, 725], [349, 700])],
+    [AMBER, penguin.line([537, 670], [573, 690], [576, 704], [549, 709], [543, 728], [510, 721], [490, 739], [472, 724], [463, 697])],
   ],
   [ // sheep
     [WHITE, woolly(sheep.line([312, 215], [340, 275], [400, 278], [470, 265], [530, 260], [600, 280], [642, 330], [652, 400], [642, 480],
