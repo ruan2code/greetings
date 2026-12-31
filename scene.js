@@ -346,8 +346,8 @@ const PALETTES = [
 const GOLD = [0xffc15a, 0xffe7b0].map(rgb);
 
 // Animals made of coloured lines, about 2 units tall. Each line is [colour, t (0..1) => { x, y }]
-const [BLUE, WHITE, ORANGE, PINK, LILAC, BROWN, CREAM, GREEN, LIME, RED] = [
-  0x5fb4ff, 0xffffff, 0xff9a2e, 0xff86b0, 0xbdb4ff, 0xd98a4a, 0xffe2b8, 0x4fe08a, 0xc8ff6a, 0xff4a2e,
+const [BLUE, WHITE, ORANGE, PINK, LILAC, BROWN, CREAM, GREEN, LIME, RED, YELLOW, AMBER] = [
+  0x5fb4ff, 0xffffff, 0xff9a2e, 0xff86b0, 0xbdb4ff, 0xd98a4a, 0xffe2b8, 0x4fe08a, 0xc8ff6a, 0xff4a2e, 0xffb81f, 0xff7208,
 ].map(rgb);
 const oval = (cx, cy, rx, ry = rx, from = 0, to = 1) => (t) => {
   const a = lerp(from, to, t) * Math.PI * 2; // 0 is the top, clockwise
@@ -389,7 +389,89 @@ const sheep = tracing(370, 370, 290);
 const dog = tracing(325, 250, 215);
 const dogHead = tracing(354.8, 237, 159); // a little larger than in the picture, so the face stays readable
 const tiger = tracing(290, 277, 225);
+const cat = tracing(131, 125, 105);
+const monkey = tracing(175, 155, 158); // a little lower and smaller, to leave the greeting readable
 
+const rat = [
+  [LILAC, curve(true, [-1.15, -0.38], [-0.75, 0.05], [-0.2, 0.25], [0.35, 0.32], [0.75, 0], [0.75, -0.5], [0.3, -0.65], [-0.5, -0.62])],
+  [LILAC, oval(-0.4, 0.42, 0.32)],
+  [PINK, oval(-0.4, 0.42, 0.18)],
+  [WHITE, oval(-0.75, -0.16, 0.05)],
+  [PINK, oval(-1.18, -0.38, 0.06)],
+  [WHITE, path([-0.92, -0.38], [-0.65, -0.28])],
+  [WHITE, path([-0.92, -0.42], [-0.62, -0.42])],
+  [WHITE, path([-0.92, -0.46], [-0.65, -0.55])],
+  [PINK, curve(false, [0.8, -0.45], [1.15, -0.5], [1.3, -0.15], [1.08, 0.15], [1.2, 0.5], [1.45, 0.55])],
+  [PINK, oval(-0.35, -0.7, 0.16, 0.06)],
+  [PINK, oval(0.4, -0.72, 0.16, 0.06)],
+];
+// One rat of the group, seen from the point where the three noses meet: `angle` is the direction
+// in which its body lies, `flip` mirrors it. x and y are the place of its rocket
+const ratAt = (angle, flip = 1) => {
+  const SIZE = 0.5;
+  const cos = Math.cos(angle) * SIZE, sin = Math.sin(angle) * SIZE;
+  const turn = ({ x, y }) => ({ x: flip * (x * cos - y * sin), y: x * sin + y * cos });
+  const { x, y } = turn({ x: 1.45, y: 0.38 });
+  // A little lower than the other animals, so the top rat hardly touches the greeting
+  return { lines: rat.map(([color, shape]) => [color, (t) => turn(shape(t))]), x, y: y - 0.35 };
+};
+// Three rats facing each other: right, left, top
+const RATS = { group: [ratAt(-0.4), ratAt(-0.4, -1), ratAt(Math.PI / 2)] };
+
+const tigerLines = [
+  [ORANGE, tiger.line([303, 188], [250, 196], [190, 188], [130, 205], [90, 245], [75, 300], [85, 350], [120, 385], [180, 400], [268, 401])],
+  [CREAM, tiger.line([268, 401], [292, 396], [293, 372], [268, 362])],
+  [ORANGE, tiger.line([198, 256], [213, 295], [214, 345], [245, 350], [268, 362])],
+  [CREAM, tiger.line([225, 345], [270, 346], [322, 340])],
+  [ORANGE, tiger.line([305, 285], [318, 340], [345, 378], [400, 382], [450, 370], [488, 361])],
+  [CREAM, tiger.line([488, 361], [506, 350], [500, 332], [476, 331])],
+  [ORANGE, tiger.line([476, 331], [440, 316], [400, 316], [365, 325])],
+  [CREAM, tiger.line([372, 222], [382, 262], [400, 290], [436, 312], [452, 260], [445, 222])],
+  [ORANGE, tiger.loop([312, 110], [340, 70], [390, 53], [440, 62], [472, 100], [480, 140], [498, 172], [485, 197], [455, 214], [410, 222], [350, 212], [303, 185], [311, 145])],
+  [BROWN, tiger.line([311, 110], [289, 95], [292, 65], [318, 51], [343, 66])],
+  [BROWN, tiger.line([442, 62], [463, 50], [487, 65], [486, 90], [473, 102])],
+  [CREAM, tiger.line([325, 192], [370, 172], [400, 166])],
+  [CREAM, tiger.line([440, 164], [462, 168], [488, 182])],
+  [BROWN, tiger.dot(377, 110, 19, 8)],
+  [BROWN, tiger.dot(448, 106, 19, 8)],
+  [WHITE, tiger.line([370, 136], [375, 150], [387, 150], [392, 136])],
+  [WHITE, tiger.line([448, 133], [453, 147], [464, 147], [469, 133])],
+  [PINK, tiger.loop([402, 157], [421, 153], [440, 156], [422, 171])],
+  [PINK, tiger.line([423, 173], [423, 197], [408, 201], [390, 190])],
+  [ORANGE, tiger.line([85, 345], [50, 380], [42, 420], [65, 460], [110, 475], [170, 465], [220, 462], [270, 485], [318, 500])],
+  [ORANGE, tiger.line([92, 362], [68, 390], [65, 420], [85, 445], [120, 450], [170, 435], [225, 432], [280, 455], [323, 468])],
+  [CREAM, tiger.loop([318, 500], [350, 500], [373, 475], [365, 445], [345, 445], [323, 468])],
+  ...[ // stripes: head, back, haunch, front leg, tail
+    [[365, 84], [405, 76], [450, 84]], [[320, 135], [352, 143]], [[316, 157], [350, 158]],
+    [[86, 250], [108, 287]], [[112, 217], [138, 278]], [[147, 200], [167, 250]], [[187, 192], [190, 248]], [[222, 197], [230, 250]], [[257, 197], [260, 262]],
+    [[165, 293], [205, 300]], [[168, 345], [208, 322]], [[195, 372], [232, 355]], [[225, 390], [240, 362]],
+    [[318, 297], [360, 285]], [[326, 318], [360, 308]], [[390, 325], [396, 358]], [[418, 322], [424, 355]], [[446, 324], [454, 350]],
+    [[46, 400], [66, 403]], [[62, 455], [80, 438]], [[108, 472], [112, 452]], [[165, 463], [165, 439]], [[210, 460], [215, 436]], [[256, 478], [268, 453]],
+  ].map((points) => [RED, tiger.line(...points)]),
+  // the raised paw, not in the picture
+  [ORANGE, tiger.line([452, 250], [490, 246], [518, 222], [531, 188])],
+  [ORANGE, tiger.line([438, 312], [490, 306], [540, 268], [564, 196])],
+  [CREAM, tiger.loop([531, 188], [518, 160], [522, 130], [540, 114], [562, 114], [574, 130], [575, 165], [564, 196])],
+  [RED, tiger.line([488, 250], [500, 298])],
+  [RED, tiger.line([518, 224], [540, 262])],
+];
+// One of two tigers whose raised paws meet in the middle; `flip` mirrors it
+const tigerAt = (flip = 1) => {
+  const SIZE = 0.8;
+  const PAWS = (566 - 290) / 225; // from the middle of the tiger to the place where the paws meet
+  return {
+    lines: tigerLines.map(([color, shape]) => [color, (t) => {
+      const { x, y } = shape(t);
+      return { x: flip * x * SIZE, y: y * SIZE };
+    }]),
+    x: -flip * PAWS * SIZE,
+    y: -0.2, // a little lower, to leave the greeting readable
+  };
+};
+// Two tigers giving each other a high five: left, right
+const TIGERS = { group: [tigerAt(), tigerAt(-1)] };
+
+// Each entry is a list of lines, or a group of animals that appear one after the other
 const ANIMALS = [
   [ // penguin
     [BLUE, (t) => {
@@ -425,19 +507,7 @@ const ANIMALS = [
     [CREAM, sheep.line([215, 430], [235, 434], [258, 424])],
     [CREAM, sheep.line([562, 345], [580, 336], [588, 320])],
   ],
-  [ // mouse
-    [LILAC, curve(true, [-1.15, -0.38], [-0.75, 0.05], [-0.2, 0.25], [0.35, 0.32], [0.75, 0], [0.75, -0.5], [0.3, -0.65], [-0.5, -0.62])],
-    [LILAC, oval(-0.4, 0.42, 0.32)],
-    [PINK, oval(-0.4, 0.42, 0.18)],
-    [WHITE, oval(-0.75, -0.16, 0.05)],
-    [PINK, oval(-1.18, -0.38, 0.06)],
-    [WHITE, path([-0.92, -0.38], [-0.65, -0.28])],
-    [WHITE, path([-0.92, -0.42], [-0.62, -0.42])],
-    [WHITE, path([-0.92, -0.46], [-0.65, -0.55])],
-    [PINK, curve(false, [0.8, -0.45], [1.15, -0.5], [1.3, -0.15], [1.08, 0.15], [1.2, 0.5], [1.45, 0.55])],
-    [PINK, oval(-0.35, -0.7, 0.16, 0.06)],
-    [PINK, oval(0.4, -0.72, 0.16, 0.06)],
-  ],
+  RATS,
   [ // dog
     [CREAM, dog.line([205, 195], [210, 165], [185, 138], [150, 131], [112, 148], [97, 185], [110, 220], [145, 236], [180, 225], [190, 195], [170, 172], [145, 182])],
     [ORANGE, dog.line([208, 176], [270, 178], [340, 180], [385, 158], [408, 125], [416, 90])],
@@ -460,37 +530,7 @@ const ANIMALS = [
     [PINK, dogHead.line([480, 171], [485, 190], [498, 197], [508, 187], [505, 168])],
     [BLUE, dog.line([436, 212], [462, 230], [495, 232])],
   ],
-  [ // tiger
-    [ORANGE, tiger.line([303, 188], [250, 196], [190, 188], [130, 205], [90, 245], [75, 300], [85, 350], [120, 385], [180, 400], [268, 401])],
-    [CREAM, tiger.line([268, 401], [292, 396], [293, 372], [268, 362])],
-    [ORANGE, tiger.line([198, 256], [213, 295], [214, 345], [245, 350], [268, 362])],
-    [CREAM, tiger.line([225, 345], [270, 346], [322, 340])],
-    [ORANGE, tiger.line([305, 285], [318, 340], [345, 378], [400, 382], [450, 370], [488, 361])],
-    [CREAM, tiger.line([488, 361], [506, 350], [500, 332], [476, 331])],
-    [ORANGE, tiger.line([476, 331], [440, 316], [400, 316], [365, 325])],
-    [CREAM, tiger.line([372, 222], [382, 262], [400, 290], [436, 312], [452, 260], [445, 222])],
-    [ORANGE, tiger.loop([312, 110], [340, 70], [390, 53], [440, 62], [472, 100], [480, 140], [498, 172], [485, 197], [455, 214], [410, 222], [350, 212], [303, 185], [311, 145])],
-    [BROWN, tiger.line([311, 110], [289, 95], [292, 65], [318, 51], [343, 66])],
-    [BROWN, tiger.line([442, 62], [463, 50], [487, 65], [486, 90], [473, 102])],
-    [CREAM, tiger.line([325, 192], [370, 172], [400, 166])],
-    [CREAM, tiger.line([440, 164], [462, 168], [488, 182])],
-    [BROWN, tiger.dot(377, 110, 19, 8)],
-    [BROWN, tiger.dot(448, 106, 19, 8)],
-    [WHITE, tiger.line([370, 136], [375, 150], [387, 150], [392, 136])],
-    [WHITE, tiger.line([448, 133], [453, 147], [464, 147], [469, 133])],
-    [PINK, tiger.loop([402, 157], [421, 153], [440, 156], [422, 171])],
-    [PINK, tiger.line([423, 173], [423, 197], [408, 201], [390, 190])],
-    [ORANGE, tiger.line([85, 345], [50, 380], [42, 420], [65, 460], [110, 475], [170, 465], [220, 462], [270, 485], [318, 500])],
-    [ORANGE, tiger.line([92, 362], [68, 390], [65, 420], [85, 445], [120, 450], [170, 435], [225, 432], [280, 455], [323, 468])],
-    [CREAM, tiger.loop([318, 500], [350, 500], [373, 475], [365, 445], [345, 445], [323, 468])],
-    ...[ // stripes: head, back, haunch, front leg, tail
-      [[365, 84], [405, 76], [450, 84]], [[320, 135], [352, 143]], [[316, 157], [350, 158]],
-      [[86, 250], [108, 287]], [[112, 217], [138, 278]], [[147, 200], [167, 250]], [[187, 192], [190, 248]], [[222, 197], [230, 250]], [[257, 197], [260, 262]],
-      [[165, 293], [205, 300]], [[168, 345], [208, 322]], [[195, 372], [232, 355]], [[225, 390], [240, 362]],
-      [[318, 297], [360, 285]], [[326, 318], [360, 308]], [[390, 325], [396, 358]], [[418, 322], [424, 355]], [[446, 324], [454, 350]],
-      [[46, 400], [66, 403]], [[62, 455], [80, 438]], [[108, 472], [112, 452]], [[165, 463], [165, 439]], [[210, 460], [215, 436]], [[256, 478], [268, 453]],
-    ].map((points) => [RED, tiger.line(...points)]),
-  ],
+  TIGERS,
   [ // turtle
     [GREEN, oval(0, -0.3, 0.9, 0.95, -0.25, 0.25)],
     [GREEN, path([-0.9, -0.3], [0.9, -0.3])],
@@ -500,6 +540,85 @@ const ANIMALS = [
     [WHITE, oval(1.24, 0.1, 0.045)],
     ...both(CREAM, path([0.68, -0.32], [0.74, -0.72], [0.42, -0.72], [0.36, -0.32])),
     [CREAM, path([-0.9, -0.28], [-1.15, -0.42], [-0.86, -0.36])],
+  ],
+  [ // cat, stretching
+    // tail, back and hind legs
+    [AMBER, cat.line([58, 83], [60, 62], [70, 44], [86, 33], [105, 30], [124, 35], [137, 47], [144, 64], [141, 74], [134, 77], [127, 72], [122, 58], [112, 48], [99, 45], [84, 50], [74, 62], [72, 79])],
+    [AMBER, cat.line([72, 79], [86, 81], [98, 90], [106, 105], [114, 119])],
+    [AMBER, cat.line([58, 83], [44, 96], [39, 115], [41, 138], [47, 162], [48, 182], [53, 194], [60, 201], [69, 198], [69, 189], [64, 179], [72, 162])],
+    [AMBER, cat.line([66, 137], [72, 160], [90, 181], [106, 191], [126, 198])],
+    [AMBER, cat.line([71, 168], [74, 181], [85, 188], [92, 184])],
+    // front legs
+    [AMBER, cat.line([126, 198], [145, 212], [170, 224], [194, 231], [204, 227], [208, 218], [202, 212], [184, 205], [167, 192])],
+    [AMBER, cat.line([167, 192], [186, 202], [212, 209], [222, 203], [222, 194], [205, 189], [179, 173])],
+    // head
+    [YELLOW, cat.line([114, 119], [119, 113], [126, 115], [135, 122])],
+    [YELLOW, cat.line([135, 122], [150, 118], [165, 118])],
+    [YELLOW, cat.line([165, 118], [172, 110], [179, 109], [182, 120], [182, 134], [186, 150], [185, 164], [177, 174], [166, 180])],
+    [YELLOW, cat.line([114, 119], [114, 130], [117, 142], [117, 158], [122, 171], [133, 179], [149, 182])],
+    [AMBER, cat.line([123, 121], [128, 127])],
+    [AMBER, cat.line([174, 116], [171, 122])],
+    // face
+    [YELLOW, cat.line([133, 149], [140, 146], [147, 150])],
+    [YELLOW, cat.line([165, 147], [170, 142], [175, 143])],
+    [AMBER, cat.loop([155, 154], [161, 153], [158, 158])],
+    [AMBER, cat.line([145, 162], [150, 166], [156, 163], [158, 158])],
+    [AMBER, cat.line([158, 158], [162, 163], [168, 162], [170, 156])],
+    // toes
+    ...[
+      [[61, 195], [62, 199]], [[67, 194], [69, 197]], [[86, 183], [87, 187]],
+      [[198, 224], [200, 229]], [[203, 220], [207, 221]], [[215, 202], [219, 205]], [[217, 198], [222, 198]],
+    ].map((points) => [YELLOW, cat.line(...points)]),
+  ],
+  [ // monkey
+    // head with the curl on top, and the ears
+    [ORANGE, monkey.line([140, 50], [152, 38], [175, 32], [205, 35], [215, 30], [221, 27], [227, 32], [219, 37], [232, 55], [242, 78], [240, 102], [222, 130], [214, 136])],
+    [ORANGE, monkey.line([139, 82], [128, 86], [112, 88], [118, 95], [104, 102], [118, 105])],
+    [ORANGE, monkey.line([142, 48], [130, 39], [116, 42], [106, 56], [104, 72], [112, 85], [128, 85])],
+    [CREAM, monkey.line([139, 60], [129, 46], [115, 53], [111, 68], [118, 80])],
+    [ORANGE, monkey.line([242, 101], [256, 106], [260, 120], [254, 138], [241, 148], [229, 146], [222, 135])],
+    [CREAM, monkey.line([240, 110], [251, 113], [250, 128], [240, 138], [230, 134])],
+    // face
+    [CREAM, monkey.line([149, 98], [145, 78], [152, 58], [172, 51], [190, 58], [198, 80])],
+    [CREAM, monkey.line([198, 80], [215, 77], [230, 88], [230, 106], [214, 126], [208, 133])],
+    [CREAM, monkey.line([149, 98], [132, 95], [119, 106], [120, 124], [133, 140], [150, 154], [175, 163], [198, 164], [213, 154], [214, 140], [206, 132])],
+    [WHITE, monkey.dot(163, 93, 12, 14)],
+    [BLUE, monkey.dot(163, 94, 5, 6)],
+    [WHITE, monkey.dot(202, 116, 12, 13)],
+    [BLUE, monkey.dot(202, 117, 5, 6)],
+    [BROWN, monkey.line([168, 64], [177, 63], [183, 70])],
+    [BROWN, monkey.line([213, 90], [220, 91], [225, 100])],
+    [BROWN, monkey.dot(168, 121, 2)],
+    [BROWN, monkey.dot(178, 128, 2)],
+    [PINK, monkey.line([137, 110], [139, 128], [150, 143], [167, 151], [185, 150], [200, 140])],
+    // arms and hands
+    [ORANGE, monkey.line([101, 116], [120, 125], [134, 140])],
+    [ORANGE, monkey.line([106, 152], [118, 153], [130, 150])],
+    [CREAM, monkey.loop([74, 44], [86, 38], [98, 42], [102, 56], [103, 72], [97, 92], [93, 74], [84, 62], [76, 54])],
+    [ORANGE, monkey.line([188, 165], [189, 182], [186, 198], [174, 205], [158, 203], [143, 196])],
+    [ORANGE, monkey.line([148, 183], [165, 184], [168, 172])],
+    [CREAM, monkey.loop([102, 174], [112, 163], [128, 166], [144, 178], [147, 189], [138, 196], [129, 185], [117, 188], [107, 183])],
+    // belly, legs and feet
+    [CREAM, monkey.line([121, 163], [134, 158], [148, 164], [156, 180])],
+    [CREAM, monkey.line([115, 203], [118, 222], [130, 235], [146, 233], [156, 218])],
+    [ORANGE, monkey.line([112, 202], [92, 199], [80, 210], [79, 226], [87, 249])],
+    [ORANGE, monkey.line([106, 249], [105, 226], [116, 236], [132, 247], [139, 258], [137, 272], [118, 286])],
+    [ORANGE, monkey.line([165, 222], [167, 252], [165, 272], [154, 288], [134, 300])],
+    [CREAM, monkey.loop([106, 250], [80, 251], [58, 256], [50, 266], [54, 280], [62, 283], [66, 272], [84, 268], [104, 266])],
+    [CREAM, monkey.loop([118, 288], [109, 302], [115, 322], [107, 333], [116, 340], [130, 337], [137, 322], [134, 301])],
+    [ORANGE, monkey.line([128, 246], [120, 262], [106, 271], [90, 270], [83, 272], [93, 284], [99, 294], [93, 304])], // tail
+    // branch and leaves
+    [BROWN, monkey.line([16, 15], [45, 38], [58, 60], [70, 90], [76, 130], [82, 160], [76, 185], [79, 222])],
+    [BROWN, monkey.line([53, 12], [70, 36])],
+    [BROWN, monkey.line([97, 96], [101, 130], [110, 160])],
+    [BROWN, monkey.line([84, 176], [100, 186], [118, 202], [150, 218], [185, 231], [225, 233], [270, 231])],
+    [BROWN, monkey.line([146, 199], [175, 215], [215, 224], [255, 220], [302, 207])],
+    [BROWN, monkey.line([209, 233], [220, 248], [236, 254])],
+    ...[ // leaves
+      [[18, 94], [26, 82], [42, 84], [36, 97]], [[50, 91], [64, 102], [53, 120], [40, 106]],
+      [[272, 212], [266, 190], [282, 174], [310, 173], [302, 198]], [[306, 206], [326, 195], [348, 210], [357, 236], [328, 230]],
+      [[232, 254], [254, 246], [278, 264], [284, 296], [252, 298], [232, 278]], [[217, 262], [227, 272], [214, 294], [195, 306], [192, 280]],
+    ].map((points) => [GREEN, monkey.loop(...points)]),
   ],
 ];
 
@@ -528,6 +647,9 @@ function traceAnimal(lines, max) {
   });
 }
 
+const DRAG = 1.9; // as in the shader of the sparks, which end up at velocity / DRAG
+const ANIMAL_SIZE = 13 / DRAG; // final size of one unit of an animal
+
 function makeFireworks(world, sound, light) {
   const SPARKS = reduced ? 90 : 230;
   const GHOSTS = reduced ? 1 : 9; // each spark is drawn several times, slightly delayed, as a glowing tail
@@ -544,9 +666,10 @@ function makeFireworks(world, sound, light) {
   const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fragmentShader };
 
   // A fixed set of rockets is reused, so memory use stays constant
-  // The first one is only for animals, so there is never more than one in the sky
-  const allSlots = Array.from({ length: reduced ? 15 : 37 }, (_, index) => {
-    const sparkCount = index === 0 ? ANIMAL_SPARKS : SPARKS;
+  // The first ones are only for animals: one for each member of the largest group
+  const ANIMAL_SLOTS = 3;
+  const allSlots = Array.from({ length: ANIMAL_SLOTS + (reduced ? 14 : 36) }, (_, index) => {
+    const sparkCount = index < ANIMAL_SLOTS ? ANIMAL_SPARKS : SPARKS;
     const POINTS = sparkCount * GHOSTS;
     const seeds = new Float32Array(POINTS);
     for (let i = 0; i < POINTS; i++) seeds[i] = i % GHOSTS ? seeds[i - 1] : Math.random();
@@ -596,26 +719,37 @@ function makeFireworks(world, sound, light) {
       points.visible = false;
       world.add(points);
     }
-    return { burst, trail, sparkCount, animal: null, state: 'idle', age: 0, delay: 0, rise: 1, volume: 1, kind: 'sphere', born: 0 };
+    return { burst, trail, sparkCount, animal: null, hold: 0, state: 'idle', age: 0, delay: 0, rise: 1, volume: 1, size: 1, kind: 'sphere', born: 0 };
   });
 
-  const [animalSlot, ...slots] = allSlots;
+  const animalSlots = allSlots.slice(0, ANIMAL_SLOTS);
+  const slots = allSlots.slice(ANIMAL_SLOTS);
 
   let counter = 0;
 
   // Rockets launched together with the same delay and rise explode in the same frame
-  function launch(x, y, { delay = 0, rise = rand(0.95, 1.25), volume = 1, animal = null } = {}) {
-    const slot = animal ? animalSlot : slots.find((s) => s.state === 'idle') || slots.reduce((a, b) => (a.born < b.born ? a : b));
+  function launch(x, y, { delay = 0, rise = rand(0.95, 1.25), volume = 1, size = 1, animal = null, member = 0, hold = 0 } = {}) {
+    const slot = animal ? animalSlots[member] : slots.find((s) => s.state === 'idle') || slots.reduce((a, b) => (a.born < b.born ? a : b));
     slot.burst.visible = slot.trail.visible = false;
     slot.state = 'waiting';
     slot.delay = delay;
     slot.born = counter++;
     slot.rise = rise;
     slot.volume = volume;
+    slot.size = size;
     slot.animal = animal;
+    slot.hold = hold; // extra seconds an animal stays, to wait for the rest of its group
     slot.kind = animal ? 'animal' : ['sphere', 'sphere', 'willow', 'ring'][Math.floor(Math.random() * 4)];
     slot.trail.material.uniforms.uStart.value.set(x * 0.85 + rand(-2, 2), 0, FIREWORK_Z);
     slot.trail.material.uniforms.uEnd.value.set(x, y, FIREWORK_Z);
+  }
+
+  // Removes the animals in the sky before the next ones come
+  function clearAnimals() {
+    for (const slot of animalSlots) {
+      slot.burst.visible = slot.trail.visible = false;
+      slot.state = 'idle';
+    }
   }
 
   function explode(slot) {
@@ -624,7 +758,7 @@ function makeFireworks(world, sound, light) {
     const palette = kind === 'willow' ? GOLD : kind === 'animal' ? [slot.animal[0][0], WHITE] : PALETTES[Math.floor(Math.random() * PALETTES.length)];
     const velocity = burst.geometry.attributes.position;
     const tint = burst.geometry.attributes.tint;
-    const speed = rand(14, 20);
+    const speed = rand(14, 20) * slot.size;
     const v = new THREE.Vector3();
     const tilt = new THREE.Euler(rand(-0.9, 0.9), rand(-0.6, 0.6), 0);
     const outline = slot.animal && traceAnimal(slot.animal, slot.sparkCount);
@@ -635,7 +769,7 @@ function makeFireworks(world, sound, light) {
       let c = palette[outer ? 0 : 1];
       if (outline) {
         // Flat and facing the viewer, so the shape stays recognisable while it grows
-        v.set(outline[i].x, outline[i].y, 0).multiplyScalar(13);
+        v.set(outline[i].x, outline[i].y, 0).multiplyScalar(ANIMAL_SIZE * DRAG);
         c = outline[i].color;
       } else if (kind === 'ring' && outer) {
         const a = Math.random() * Math.PI * 2;
@@ -650,8 +784,8 @@ function makeFireworks(world, sound, light) {
     }
     velocity.needsUpdate = tint.needsUpdate = true;
     u.uOrigin.value.copy(slot.trail.material.uniforms.uEnd.value);
-    u.uLife.value = kind === 'willow' ? 4 : kind === 'animal' ? 3.8 : 2.9;
-    u.uFall.value = kind === 'willow' ? 0.85 : kind === 'animal' ? 0.2 : 0.6;
+    u.uLife.value = kind === 'willow' ? 4 : kind === 'animal' ? 3.8 + slot.hold : 2.9;
+    u.uFall.value = kind === 'willow' ? 0.85 : kind === 'animal' ? 0.2 / (1 + slot.hold) ** 2 : 0.6;
     u.uAge.value = 0;
     slot.state = 'burst';
     slot.age = 0;
@@ -695,7 +829,7 @@ function makeFireworks(world, sound, light) {
     light.intensity = flash.power * 1.6;
   }
 
-  return { launch, update, uRatio };
+  return { launch, clearAnimals, update, uRatio };
 }
 
 /* ---------- putting it together ---------- */
@@ -766,10 +900,11 @@ export function createScene(canvas, sound) {
   // Visible half width at the distance of the fireworks
   const halfWidth = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect * (14 - FIREWORK_Z);
 
-  // Automatic rockets: beside the greeting on wide screens, below it on narrow ones
+  // Automatic rockets: beside the greeting on wide screens. On narrow ones near the centre,
+  // smaller, between the greeting and the animals
   function launchAuto(side, options) {
     if (camera.aspect > 1.2) fireworks.launch(side * rand(0.5, 0.82) * halfWidth(), rand(12, 24), options);
-    else fireworks.launch(side * rand(0.3, 0.7) * halfWidth(), rand(8.5, 17), options);
+    else fireworks.launch(side * rand(0.05, 0.45) * halfWidth(), rand(18, 21), { size: 0.7, ...options });
   }
 
   // In the middle, low enough to leave the greeting readable
@@ -778,19 +913,24 @@ export function createScene(canvas, sound) {
   }
 
   // The animals take turns in the middle; each one has faded before the next one opens
-  const ANIMAL_PAUSE = 7.5;
+  const ANIMAL_PAUSE = 3;
+  const GROUP_DELAY = 1; // seconds between the animals of a group
   let animalCount = 0;
   let animalAt = 0;
   function launchAnimal(options = {}) {
-    animalAt = time + (options.delay || 0);
+    const { delay = 0 } = options;
     const animal = ANIMALS[animalCount++ % ANIMALS.length];
-    fireworks.launch(0, camera.aspect > 1.2 ? 9 : 13, { rise: 1.1, ...options, animal });
+    const group = animal.group || [{ lines: animal, x: 0, y: 0 }];
+    const middle = camera.aspect > 1.2 ? 9 : 10.5;
+    animalAt = time + delay + (group.length - 1) * GROUP_DELAY; // the pause counts from the last one
+    fireworks.clearAnimals();
+    group.forEach(({ lines, x, y }, member) => {
+      fireworks.launch(x * ANIMAL_SIZE, middle + y * ANIMAL_SIZE,
+        { rise: 1.1, ...options, delay: delay + member * GROUP_DELAY, animal: lines, member, hold: (group.length - 1 - member) * GROUP_DELAY });
+    });
   }
   // Other rockets use the middle only while no animal is to be seen there
   const middleFree = () => time > animalAt + 3.5 && time < animalAt + ANIMAL_PAUSE - 2.5;
-
-  // Narrow screens have no room beside the animal, so the side rockets wait until it fades
-  const sidesFree = () => camera.aspect > 1.2 || (time > animalAt + 2.4 && time < animalAt + ANIMAL_PAUSE - 2);
 
   // Several rockets that explode at the same moment
   function launchVolley(count, options) {
@@ -835,7 +975,7 @@ export function createScene(canvas, sound) {
 
     // With reduced motion the animals come only once
     if (party && time > animalAt + ANIMAL_PAUSE && (!reduced || animalCount < ANIMALS.length)) launchAnimal();
-    if (party && !reduced && time > nextAuto && sidesFree()) {
+    if (party && !reduced && time > nextAuto) {
       if (Math.random() < 0.4) launchVolley(3 + Math.floor(Math.random() * 3));
       else if (middleFree()) launchMiddle();
       else launchAuto(Math.random() < 0.5 ? -1 : 1);
